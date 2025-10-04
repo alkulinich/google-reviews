@@ -1,0 +1,24 @@
+<div id="reviews-container">Loading reviews...</div>
+
+<script>
+fetch('https://us-central1-goldblum-reviews.cloudfunctions.net/getReviews')
+  .then(response => response.json())
+  .then(data => {
+    const container = document.getElementById('reviews-container');
+    let html = `<h2>${data.name}</h2>`;
+    html += `<p>Rating: ${data.rating} ⭐ (${data.total_ratings} reviews)</p>`;
+    
+    data.reviews.forEach(review => {
+      html += `
+        <div style="margin: 20px 0; padding: 15px; border: 1px solid #ddd;">
+          <strong>${review.author_name}</strong> - ${review.rating} ⭐<br>
+          <small>${review.relative_time_description}</small><br>
+          <p>${review.text}</p>
+        </div>
+      `;
+    });
+    
+    container.innerHTML = html;
+  })
+  .catch(error => console.error('Error:', error));
+</script>

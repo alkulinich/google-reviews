@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Reviews Slider - T123 Block</title>
+    <style>
+        /* T123 Block Styles for Google Reviews Slider */
+        .t123-reviews-slider {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .t123-slider-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .t123-business-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .t123-rating-summary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 16px;
+            color: #666;
+        }
+
+        .t123-stars {
+            color: #ffa500;
+            font-size: 20px;
+        }
+
+        .t123-cache-info {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .t123-slider-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .t123-slides-wrapper {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .t123-slide {
+            min-width: 100%;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .t123-review-author {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .t123-author-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .t123-author-info {
+            text-align: left;
+        }
+
+        .t123-author-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .t123-review-rating {
+            color: #ffa500;
+            font-size: 16px;
+            margin-bottom: 3px;
+        }
+
+        .t123-review-time {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .t123-review-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #555;
+            font-style: italic;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .t123-slider-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .t123-nav-button {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .t123-nav-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .t123-nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .t123-dots-container {
+            display: flex;
+            gap: 8px;
+        }
+
+        .t123-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .t123-dot.active {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .t123-loading {
+            text-align: center;
+            padding: 60px;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .t123-error {
+            text-align: center;
+            padding: 60px;
+            color: #dc3545;
+            background: #f8d7da;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .t123-reviews-slider {
+                padding: 30px 15px;
+            }
+
+            .t123-business-name {
+                font-size: 24px;
+            }
+
+            .t123-slide {
+                padding: 20px;
+            }
+
+            .t123-review-author {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .t123-author-info {
+                text-align: center;
+            }
+
+            .t123-author-avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 18px;
+            }
+
+            .t123-nav-button {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+        }
+
+        /* Force Update Button */
+        .t123-force-update {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .t123-force-update:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- T123 Google Reviews Slider Block -->
+    <div class="t123-reviews-slider" id="t123-reviews-container">
+        <button class="t123-force-update" onclick="forceUpdateReviews()" title="Force refresh reviews">🔄</button>
+        
+        <div class="t123-loading" id="loading-state">
+            <div>⭐ Loading reviews...</div>
+        </div>
+
+        <div class="t123-error" id="error-state" style="display: none;">
+            <div>❌ Unable to load reviews. Please try again later.</div>
+        </div>
+
+        <div id="reviews-content" style="display: none;">
+            <div class="t123-slider-header">
+                <h2 class="t123-business-name" id="business-name"></h2>
+                <div class="t123-rating-summary">
+                    <span class="t123-stars" id="business-stars"></span>
+                    <span id="business-rating"></span>
+                    <span>•</span>
+                    <span id="total-reviews"></span>
+                </div>
+                <div class="t123-cache-info" id="cache-info"></div>
+            </div>
+
+            <div class="t123-slider-container">
+                <div class="t123-slides-wrapper" id="slides-wrapper">
+                    <!-- Reviews slides will be inserted here -->
+                </div>
+            </div>
+
+            <div class="t123-slider-controls">
+                <button class="t123-nav-button" id="prev-btn" onclick="previousSlide()">‹</button>
+                <div class="t123-dots-container" id="dots-container">
+                    <!-- Dots will be inserted here -->
+                </div>
+                <button class="t123-nav-button" id="next-btn" onclick="nextSlide()">›</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // T123 Google Reviews Slider JavaScript
+        let currentSlide = 0;
+        let reviewsData = [];
+        let slideInterval;
+
+        // Configuration
+        const API_URL = 'https://us-central1-goldblum-reviews.cloudfunctions.net/getReviews';
+        const AUTO_SLIDE_INTERVAL = 8000; // 8 seconds
+
+        // Initialize the slider
+        function initializeSlider() {
+            fetchReviews();
+        }
+
+        // Fetch reviews from the API
+        async function fetchReviews(forceUpdate = false) {
+            try {
+                showLoading();
+                const url = forceUpdate ? `${API_URL}?force=true` : API_URL;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                reviewsData = data.reviews || [];
+                displayReviews(data);
+                hideLoading();
+                startAutoSlide();
+            } catch (error) {
+                console.error('Error fetching reviews:', error);
+                showError();
+            }
+        }
+
+        // Force update reviews
+        function forceUpdateReviews() {
+            stopAutoSlide();
+            fetchReviews(true);
+        }
+
+        // Display reviews in the slider
+        function displayReviews(data) {
+            const businessName = document.getElementById('business-name');
+            const businessStars = document.getElementById('business-stars');
+            const businessRating = document.getElementById('business-rating');
+            const totalReviews = document.getElementById('total-reviews');
+            const cacheInfo = document.getElementById('cache-info');
+            const slidesWrapper = document.getElementById('slides-wrapper');
+            const dotsContainer = document.getElementById('dots-container');
+
+            // Set business info
+            businessName.textContent = data.name || 'Business Reviews';
+            businessStars.textContent = '⭐'.repeat(Math.round(data.rating || 0));
+            businessRating.textContent = `${data.rating || 0} rating`;
+            totalReviews.textContent = `${data.total_ratings || 0} reviews`;
+            
+            // Set cache info
+            const cacheText = data.cache_info?.is_cached ? 
+                `📦 Cached ${formatCacheTime(data.cache_info.cached_at)} (expires in ${Math.round(data.cache_info.expires_in_hours)}h)` :
+                `🔄 Fresh data from ${formatCacheTime(data.cachedAt)}`;
+            cacheInfo.textContent = cacheText;
+
+            // Clear existing slides and dots
+            slidesWrapper.innerHTML = '';
+            dotsContainer.innerHTML = '';
+
+            // Create slides for each review
+            reviewsData.forEach((review, index) => {
+                createSlide(review, index);
+                createDot(index);
+            });
+
+            // Reset to first slide
+            currentSlide = 0;
+            updateSliderPosition();
+            updateDots();
+            updateNavButtons();
+        }
+
+        // Create a single review slide
+        function createSlide(review, index) {
+            const slide = document.createElement('div');
+            slide.className = 't123-slide';
+            
+            const authorInitial = review.author_name ? review.author_name.charAt(0).toUpperCase() : '?';
+            const stars = '⭐'.repeat(review.rating || 0);
+            
+            slide.innerHTML = `
+                <div class="t123-review-author">
+                    <div class="t123-author-avatar">${authorInitial}</div>
+                    <div class="t123-author-info">
+                        <div class="t123-author-name">${review.author_name || 'Anonymous'}</div>
+                        <div class="t123-review-rating">${stars}</div>
+                        <div class="t123-review-time">${review.relative_time_description || ''}</div>
+                    </div>
+                </div>
+                <div class="t123-review-text">"${review.text || 'No review text available.'}"</div>
+            `;
+            
+            document.getElementById('slides-wrapper').appendChild(slide);
+        }
+
+        // Create navigation dot
+        function createDot(index) {
+            const dot = document.createElement('div');
+            dot.className = 't123-dot';
+            dot.onclick = () => goToSlide(index);
+            document.getElementById('dots-container').appendChild(dot);
+        }
+
+        // Navigation functions
+        function nextSlide() {
+            if (currentSlide < reviewsData.length - 1) {
+                currentSlide++;
+            } else {
+                currentSlide = 0; // Loop back to first
+            }
+            updateSlider();
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+            } else {
+                currentSlide = reviewsData.length - 1; // Loop to last
+            }
+            updateSlider();
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlider();
+            restartAutoSlide();
+        }
+
+        // Update slider position and UI
+        function updateSlider() {
+            updateSliderPosition();
+            updateDots();
+            updateNavButtons();
+        }
+
+        function updateSliderPosition() {
+            const slidesWrapper = document.getElementById('slides-wrapper');
+            const translateX = -currentSlide * 100;
+            slidesWrapper.style.transform = `translateX(${translateX}%)`;
+        }
+
+        function updateDots() {
+            const dots = document.querySelectorAll('.t123-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+
+        function updateNavButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            // Enable all buttons for looping slider
+            prevBtn.disabled = false;
+            nextBtn.disabled = false;
+        }
+
+        // Auto-slide functionality
+        function startAutoSlide() {
+            stopAutoSlide();
+            if (reviewsData.length > 1) {
+                slideInterval = setInterval(nextSlide, AUTO_SLIDE_INTERVAL);
+            }
+        }
+
+        function stopAutoSlide() {
+            if (slideInterval) {
+                clearInterval(slideInterval);
+            }
+        }
+
+        function restartAutoSlide() {
+            stopAutoSlide();
+            startAutoSlide();
+        }
+
+        // Utility functions
+        function formatCacheTime(timestamp) {
+            if (!timestamp) return '';
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false 
+            });
+        }
+
+        function showLoading() {
+            document.getElementById('loading-state').style.display = 'block';
+            document.getElementById('error-state').style.display = 'none';
+            document.getElementById('reviews-content').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-state').style.display = 'none';
+            document.getElementById('reviews-content').style.display = 'block';
+        }
+
+        function showError() {
+            document.getElementById('loading-state').style.display = 'none';
+            document.getElementById('error-state').style.display = 'block';
+            document.getElementById('reviews-content').style.display = 'none';
+        }
+
+        // Pause auto-slide on hover
+        document.addEventListener('DOMContentLoaded', function() {
+            const sliderContainer = document.getElementById('t123-reviews-container');
+            
+            sliderContainer.addEventListener('mouseenter', stopAutoSlide);
+            sliderContainer.addEventListener('mouseleave', startAutoSlide);
+            
+            // Initialize the slider
+            initializeSlider();
+        });
+
+        // Handle visibility change (pause when tab is not active)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                stopAutoSlide();
+            } else {
+                startAutoSlide();
+            }
+        });
+    </script>
+</body>
+</html>

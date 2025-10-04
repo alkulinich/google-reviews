@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Service Cards</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f9f9f9;
+      margin: 0;
+      padding: 40px 20px;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .card {
+      background-color: white;
+      border: 1px solid #ddd;
+      padding: 24px;
+      flex: 1 1 260px;
+      max-width: 280px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .icon {
+      font-size: 32px;
+      background: #f1f1f1;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+
+    h3 {
+      font-size: 18px;
+      margin: 0 0 12px;
+    }
+
+    p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #333;
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      .card {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="icon">I</div>
+      <h3>Ika Rosmalawati</h3>
+      <p>We used Goldblum for legal advice on relocating our company to Switzerland. From choosing the canton (Zug vs. Vaud), to advising on tax exposure and the required structure, their guidance was thoughtful and detailed. We especially appreciated the insights into nominee director risks. A serious and knowledgeable firm.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">M</div>
+      <h3>Maria Werner</h3>
+      <p>I needed help updating the articles of association of my Swiss GmbH and adding a second director. Goldblum managed everything within two weeks, including notarization and filing. What stood out was their responsiveness – even on short notice. Special thanks to Maria Werner.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">F</div>
+      <h3>Fredjuel Francis</h3>
+      <p>Before approaching the Swiss financial regulator (FINMA), we wanted to know if our crypto project would trigger licensing. Goldblum gave a clear opinion, pointing out the threshold for custody and third-party tokens. Based on that, we restructured and avoided unnecessary registration. Their memo was well-argued and easy to use with investors.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">M</div>
+      <h3>Mustaqeem Himu</h3>
+      <p>I had a tight deadline and needed a company for a pitch deck. Goldblum helped me acquire a shelf AG and completed the whole transfer in under a week. That’s what I call Swiss precision.</p>
+    </div>
+  </div>
+</body>
+</html>

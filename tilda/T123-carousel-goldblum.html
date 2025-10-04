@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goldblum Reviews Carousel - T123 Block</title>
+    <style>
+        
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            position: relative;
+            font-family: 'Geologica',Arial,sans-serif;
+        }
+
+        .carousel-container {
+            position: relative;
+            overflow: hidden;
+            padding: 60px 60px;
+        }
+
+        .carousel-track {
+            display: flex;
+            gap: 30px;
+            transition: transform 0.4s ease;
+        }
+
+        .card {
+            border: 1px solid #b3b3b3;
+            padding: 42px;
+            flex: 0 0 280px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .icon {
+            font-size: 20px;
+            background: #f1f1f1;
+            width: 53px;
+            height: 53px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            color: #f00;
+            font-weight: 600;
+        }
+
+        h3 {
+            font-size: 18px;
+            margin: 0 0 12px;
+            font-weight: normal;
+        }
+
+        p {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #333;
+            margin: 0;
+            flex: 1;
+        }
+
+        .rating {
+            margin-top: auto;
+            padding-top: 16px;
+            color: #ffa500;
+            font-size: 42px;
+        }
+
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            border-radius: 4px;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .carousel-nav:hover {
+            background: #f5f5f5;
+        }
+
+        .nav-prev {
+            left: 10px;
+        }
+
+        .nav-next {
+            right: 10px;
+        }
+
+        .carousel-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ddd;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .indicator.active {
+            background: #333;
+        }
+
+        .loading, .error {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .error {
+            color: #cc0000;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                flex: 0 0 260px;
+            }
+            
+            .carousel-nav {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+
+            .carousel-container {
+                padding: 0 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                flex: 0 0 240px;
+            }
+            
+            .carousel-container {
+                padding: 0 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="loading" id="loading-state">
+            Loading reviews...
+        </div>
+
+        <div class="error" id="error-state" style="display: none;">
+            Unable to load reviews. Please try again later.
+        </div>
+
+        <div id="reviews-content" style="display: none;">
+            <div class="carousel-container">
+                <button class="carousel-nav nav-prev" id="prev-btn" onclick="previousSlide()">‹</button>
+                <div class="carousel-track" id="carousel-track">
+                    <!-- Review cards will be inserted here -->
+                </div>
+                <button class="carousel-nav nav-next" id="next-btn" onclick="nextSlide()">›</button>
+            </div>
+
+            <div class="carousel-indicators" id="indicators">
+                <!-- Indicators will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Google Reviews Carousel JavaScript
+        let currentIndex = 0;
+        let reviewsData = [];
+        let cardsPerView = 3;
+        let autoScrollInterval;
+        let isAutoScrolling = false;
+
+        // Configuration
+        const API_URL = 'https://us-central1-goldblum-reviews.cloudfunctions.net/getReviews';
+        const AUTO_SCROLL_DELAY = 4000; // 4 seconds
+
+        // Initialize the carousel
+        function initializeCarousel() {
+            calculateCardsPerView();
+            fetchReviews();
+            
+            // Update cards per view on resize
+            window.addEventListener('resize', () => {
+                calculateCardsPerView();
+                updateCarousel();
+            });
+        }
+
+        // Calculate how many cards fit in view
+        function calculateCardsPerView() {
+            const containerWidth = document.querySelector('.carousel-container')?.clientWidth || 1000;
+            const cardWidth = 300; // 280px card + 20px gap
+            
+            if (containerWidth < 600) {
+                cardsPerView = 1;
+            } else if (containerWidth < 900) {
+                cardsPerView = 2;
+            } else if (containerWidth < 1200) {
+                cardsPerView = 3;
+            } else {
+                cardsPerView = 4;
+            }
+        }
+
+        // Fetch reviews from the API
+        async function fetchReviews() {
+            try {
+                showLoading();
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                reviewsData = data.reviews || [];
+                displayReviews(data);
+                hideLoading();
+                startAutoScroll();
+            } catch (error) {
+                console.error('Error fetching reviews:', error);
+                showError();
+            }
+        }
+
+        // Display reviews in the carousel
+        function displayReviews(data) {
+            const carouselTrack = document.getElementById('carousel-track');
+
+            // Clear existing cards
+            carouselTrack.innerHTML = '';
+
+            // Create review cards
+            reviewsData.forEach((review, index) => {
+                createReviewCard(review, index);
+            });
+
+            // Create indicators
+            createIndicators();
+
+            // Reset carousel position
+            currentIndex = 0;
+            updateCarousel();
+        }
+
+        // Create a single review card
+        function createReviewCard(review, index) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            const authorInitial = review.author_name ? review.author_name.charAt(0).toUpperCase() : '?';
+            const stars = '★'.repeat(review.rating || 0);
+            const reviewText = review.text || 'No review text available.';
+            const truncatedText = reviewText.length > 120 ? reviewText.substring(0, 120) + '...' : reviewText;
+            
+            card.innerHTML = `
+                <div class="icon">${authorInitial}</div>
+                <h3>${review.author_name || 'Anonymous'}</h3>
+                <p>"${truncatedText}"</p>
+                <div class="rating">${stars}</div>
+            `;
+            
+            document.getElementById('carousel-track').appendChild(card);
+        }
+
+        // Create indicators
+        function createIndicators() {
+            const indicators = document.getElementById('indicators');
+            indicators.innerHTML = '';
+            
+            // Only show indicators if we have more cards than can fit in view
+            if (reviewsData.length > cardsPerView) {
+                const maxIndex = Math.max(0, reviewsData.length - cardsPerView);
+                for (let i = 0; i <= maxIndex; i++) {
+                    const indicator = document.createElement('div');
+                    indicator.className = 'indicator';
+                    indicator.onclick = () => goToSlide(i);
+                    indicators.appendChild(indicator);
+                }
+                indicators.style.display = 'flex';
+            } else {
+                indicators.style.display = 'none';
+            }
+            
+            updateIndicators();
+        }
+
+        // Navigation functions
+        function nextSlide() {
+            const maxIndex = Math.max(0, reviewsData.length - cardsPerView);
+            if (currentIndex < maxIndex) {
+                currentIndex++;
+            } else {
+                currentIndex = 0; // Loop back to start
+            }
+            updateCarousel();
+            restartAutoScroll();
+        }
+
+        function previousSlide() {
+            const maxIndex = Math.max(0, reviewsData.length - cardsPerView);
+            if (currentIndex > 0) {
+                currentIndex--;
+            } else {
+                currentIndex = maxIndex; // Loop to end
+            }
+            updateCarousel();
+            restartAutoScroll();
+        }
+
+        function goToSlide(index) {
+            currentIndex = index;
+            updateCarousel();
+            restartAutoScroll();
+        }
+
+        // Update carousel position and UI
+        function updateCarousel() {
+            const track = document.getElementById('carousel-track');
+            const cardWidth = 300; // 280px + 20px gap
+            
+            // If we have fewer cards than can fit in view, center them
+            if (reviewsData.length <= cardsPerView) {
+                track.style.transform = 'translateX(0px)';
+                track.style.justifyContent = 'center';
+            } else {
+                track.style.justifyContent = 'flex-start';
+                const translateX = -currentIndex * cardWidth;
+                track.style.transform = `translateX(${translateX}px)`;
+            }
+            
+            updateNavButtons();
+            updateIndicators();
+        }
+
+        function updateNavButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            // Hide buttons if not enough reviews
+            if (reviewsData.length <= cardsPerView) {
+                prevBtn.style.display = 'none';
+                nextBtn.style.display = 'none';
+            } else {
+                prevBtn.style.display = 'flex';
+                nextBtn.style.display = 'flex';
+            }
+        }
+
+        function updateIndicators() {
+            const indicators = document.querySelectorAll('.indicator');
+            indicators.forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === currentIndex);
+            });
+        }
+
+        // Auto-scroll functionality
+        function startAutoScroll() {
+            if (reviewsData.length > cardsPerView) {
+                autoScrollInterval = setInterval(() => {
+                    if (!isAutoScrolling) {
+                        nextSlide();
+                    }
+                }, AUTO_SCROLL_DELAY);
+            }
+        }
+
+        function stopAutoScroll() {
+            if (autoScrollInterval) {
+                clearInterval(autoScrollInterval);
+            }
+        }
+
+        function restartAutoScroll() {
+            stopAutoScroll();
+            startAutoScroll();
+        }
+
+        // Utility functions
+        function showLoading() {
+            document.getElementById('loading-state').style.display = 'block';
+            document.getElementById('error-state').style.display = 'none';
+            document.getElementById('reviews-content').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-state').style.display = 'none';
+            document.getElementById('reviews-content').style.display = 'block';
+        }
+
+        function showError() {
+            document.getElementById('loading-state').style.display = 'none';
+            document.getElementById('error-state').style.display = 'block';
+            document.getElementById('reviews-content').style.display = 'none';
+        }
+
+        // Pause auto-scroll on hover
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.container');
+            
+            container.addEventListener('mouseenter', () => {
+                isAutoScrolling = true;
+            });
+            
+            container.addEventListener('mouseleave', () => {
+                isAutoScrolling = false;
+            });
+            
+            // Initialize the carousel
+            initializeCarousel();
+        });
+
+        // Handle visibility change (pause when tab is not active)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                stopAutoScroll();
+            } else {
+                startAutoScroll();
+            }
+        });
+    </script>
+</body>
+</html>

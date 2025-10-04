@@ -1,3 +1,58 @@
+## Google Places API API key:
+
+## Step 1: Create a Google Cloud Account (if you don't have one)
+
+1. Go to https://console.cloud.google.com
+2. Sign in with your Google account
+3. Accept the terms of service if prompted
+4. You may need to set up billing information (Google requires a payment method, but offers free credits for new users)
+
+## Step 2: Create a New Project
+
+1. In the Google Cloud Console, click the project dropdown at the top of the page (next to "Google Cloud")
+2. Click "New Project"
+3. Enter a project name (e.g., "My Website Reviews")
+4. Click "Create"
+5. Wait a few seconds for the project to be created, then select it from the project dropdown
+
+## Step 3: Enable Places API
+
+1. In the left sidebar, go to "APIs & Services" → "Library" (or use the search bar to find "API Library")
+2. In the search bar, type "Places API"
+3. Click on "Places API (New)" or "Places API" from the results
+4. Click the blue "Enable" button
+5. Wait for it to enable (takes a few seconds)
+
+## Step 4: Create API Credentials
+
+1. Go to "APIs & Services" → "Credentials" in the left sidebar
+2. Click "+ CREATE CREDENTIALS" at the top
+3. Select "API key"
+4. Your API key will be created and displayed in a popup
+5. **Copy this key immediately** and store it somewhere safe
+
+## Step 5: Restrict Your API Key (Important for Security!)
+
+1. In the popup showing your new key, click "EDIT API KEY" (or close it and click the key name from the credentials list)
+2. Under "API restrictions":
+   * Select "Restrict key"
+   * Check "Places API" from the list
+3. Under "Application restrictions":
+   * Select "HTTP referrers (web sites)"
+   * Click "ADD AN ITEM"
+   * Enter your website domain (e.g., `yoursite.tilda.ws/*` or `yourdomain.com/*`)
+4. Click "SAVE"
+
+## Important Notes:
+
+* ​**Billing**​: Google requires billing to be enabled, but provides \$200 free credit monthly for Maps/Places
+* ​**Pricing**​: Places API costs vary, but basic usage is usually covered by free credits
+* ​**Security**​: Never share your API key publicly or commit it to GitHub
+
+
+
+## Firebase
+
 ### Step 1: Install Firebase CLI
 
 ```bash

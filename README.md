@@ -1,6 +1,62 @@
-## Google Places API API key:
+## Setup Overview
 
-## Step 1: Create a Google Cloud Account (if you don't have one)
+This project supports two Google APIs:
+- **Google Places API** (5 reviews limit) - Easier setup
+- **Google My Business API** (all reviews) - Requires business ownership verification
+
+## Google Cloud Setup
+
+### Step 0: Install Google Cloud CLI (gcloud)
+
+#### For macOS:
+```bash
+# Using Homebrew (recommended)
+brew install google-cloud-sdk
+
+# Or download installer
+curl https://sdk.cloud.google.com | bash
+exec -l $SHELL
+```
+
+#### For Linux:
+```bash
+# Download and install
+curl https://sdk.cloud.google.com | bash
+exec -l $SHELL
+
+# Or using package manager (Ubuntu/Debian)
+sudo apt-get update
+sudo apt-get install apt-transport-https ca-certificates gnupg
+echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
+curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key --keyring /usr/share/keyrings/cloud.google.gpg add -
+sudo apt-get update && sudo apt-get install google-cloud-cli
+```
+
+#### For Windows:
+```powershell
+# Using PowerShell
+(New-Object Net.WebClient).DownloadFile("https://dl.google.com/dl/cloudsdk/channels/rapid/GoogleCloudSDKInstaller.exe", "$env:Temp\GoogleCloudSDKInstaller.exe")
+& $env:Temp\GoogleCloudSDKInstaller.exe
+```
+
+#### Initialize gcloud:
+```bash
+# Initialize and authenticate
+gcloud init
+
+# Login to your Google account
+gcloud auth login
+
+# Set your project (replace PROJECT_ID with your actual project ID)
+gcloud config set project PROJECT_ID
+
+# Verify installation
+gcloud --version
+```
+
+## Google Places API Setup
+
+### Step 1: Create a Google Cloud Account (if you don't have one)
 
 1. Go to https://console.cloud.google.com
 2. Sign in with your Google account
@@ -140,6 +196,135 @@ After deployment, Firebase will show you a URL like:
 
 ```
 https://us-central1-goldblum-reviews.cloudfunctions.net/getReviews
+```
+
+## Google My Business API Setup (Optional - For All Reviews)
+
+If you want to fetch **all reviews** instead of just 5, follow these additional steps:
+
+### Prerequisites
+- You must **own or manage** the business on Google My Business
+- **gcloud CLI** must be installed and configured (see Step 0 above)
+
+### Step 1: Enable My Business API
+
+```bash
+# Enable the My Business API
+gcloud services enable mybusiness.googleapis.com
+```
+
+### Step 2: Find Your Account and Location IDs
+
+```bash
+# Get your access token
+gcloud auth print-access-token
+
+# List your My Business accounts
+curl -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  "https://mybusiness.googleapis.com/v4/accounts"
+
+# Copy the account ID from the response, then list locations
+curl -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  "https://mybusiness.googleapis.com/v4/accounts/{ACCOUNT_ID}/locations"
+```
+
+### Step 3: Update Firebase Secrets
+
+Add these to your `.env.firebase` file:
+
+```bash
+# My Business API credentials
+GOOGLE_ACCOUNT_ID=accounts/your_account_id_here
+GOOGLE_LOCATION_ID=locations/your_location_id_here
+GOOGLE_ACCESS_TOKEN=your_oauth_access_token_here
+```
+
+### Step 4: Set Up OAuth 2.0 (Production)
+
+For production use, you'll need proper OAuth setup:
+
+1. Go to Google Cloud Console → APIs & Services → Credentials
+2. Create OAuth 2.0 Client ID
+3. Download credentials JSON
+4. Implement token refresh logic
+
+### Step 5: Deploy Updated Function
+
+```bash
+# Update Firebase secrets
+./set-firebase-secrets.sh
+
+# Deploy the updated function
+firebase deploy --only functions
+```
+
+### Step 6: Test Both APIs
+
+```bash
+# Test your function - check the response for "data_source" field
+curl https://us-central1-goldblum-reviews.cloudfunctions.net/getReviews
+
+# Response will show which API was used:
+# "data_source": "my-business" (all reviews) 
+# or 
+# "data_source": "places" (5 reviews fallback)
+```
+
+## Troubleshooting gcloud
+
+### Common Issues:
+
+1. **Authentication Problems**:
+```bash
+# Re-authenticate
+gcloud auth login --update-adc
+
+# Check current authentication
+gcloud auth list
+```
+
+2. **Project Issues**:
+```bash
+# List available projects
+gcloud projects list
+
+# Set correct project
+gcloud config set project YOUR_PROJECT_ID
+```
+
+3. **API Access Issues**:
+```bash
+# Check enabled APIs
+gcloud services list --enabled
+
+# Enable missing APIs
+gcloud services enable mybusiness.googleapis.com
+gcloud services enable places-backend.googleapis.com
+```
+
+4. **Permission Issues**:
+```bash
+# Check current user permissions
+gcloud auth list
+
+# Make sure you're using the correct account
+gcloud config set account your-email@gmail.com
+```
+
+### Useful gcloud Commands:
+
+```bash
+# Check configuration
+gcloud config list
+
+# Get current access token (expires in 1 hour)
+gcloud auth print-access-token
+
+# Update gcloud
+gcloud components update
+
+# Get help
+gcloud help
 ```
 
 
